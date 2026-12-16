@@ -1,0 +1,478 @@
+{
+ "kruskal": [
+  {
+   "edge": "BID-VCB",
+   "d": 0.63,
+   "root_u": "BID",
+   "root_v": "VCB",
+   "action": "Lấy",
+   "parent": {
+    "VCB": "BID",
+    "BID": "BID",
+    "VHM": "VHM",
+    "HPG": "HPG",
+    "FPT": "FPT"
+   },
+   "groups": [
+    [
+     "BID",
+     "VCB"
+    ],
+    [
+     "FPT"
+    ],
+    [
+     "HPG"
+    ],
+    [
+     "VHM"
+    ]
+   ]
+  },
+  {
+   "edge": "VCB-VHM",
+   "d": 1.0,
+   "root_u": "BID",
+   "root_v": "VHM",
+   "action": "Lấy",
+   "parent": {
+    "VCB": "BID",
+    "BID": "BID",
+    "VHM": "BID",
+    "HPG": "HPG",
+    "FPT": "FPT"
+   },
+   "groups": [
+    [
+     "BID",
+     "VCB",
+     "VHM"
+    ],
+    [
+     "FPT"
+    ],
+    [
+     "HPG"
+    ]
+   ]
+  },
+  {
+   "edge": "HPG-VHM",
+   "d": 1.02,
+   "root_u": "HPG",
+   "root_v": "BID",
+   "action": "Lấy",
+   "parent": {
+    "VCB": "BID",
+    "BID": "BID",
+    "VHM": "BID",
+    "HPG": "BID",
+    "FPT": "FPT"
+   },
+   "groups": [
+    [
+     "BID",
+     "HPG",
+     "VCB",
+     "VHM"
+    ],
+    [
+     "FPT"
+    ]
+   ]
+  },
+  {
+   "edge": "BID-VHM",
+   "d": 1.05,
+   "root_u": "BID",
+   "root_v": "BID",
+   "action": "Bỏ",
+   "parent": {
+    "VCB": "BID",
+    "BID": "BID",
+    "VHM": "BID",
+    "HPG": "BID",
+    "FPT": "FPT"
+   },
+   "groups": [
+    [
+     "BID",
+     "HPG",
+     "VCB",
+     "VHM"
+    ],
+    [
+     "FPT"
+    ]
+   ]
+  },
+  {
+   "edge": "HPG-VCB",
+   "d": 1.1,
+   "root_u": "BID",
+   "root_v": "BID",
+   "action": "Bỏ",
+   "parent": {
+    "VCB": "BID",
+    "BID": "BID",
+    "VHM": "BID",
+    "HPG": "BID",
+    "FPT": "FPT"
+   },
+   "groups": [
+    [
+     "BID",
+     "HPG",
+     "VCB",
+     "VHM"
+    ],
+    [
+     "FPT"
+    ]
+   ]
+  },
+  {
+   "edge": "BID-HPG",
+   "d": 1.14,
+   "root_u": "BID",
+   "root_v": "BID",
+   "action": "Bỏ",
+   "parent": {
+    "VCB": "BID",
+    "BID": "BID",
+    "VHM": "BID",
+    "HPG": "BID",
+    "FPT": "FPT"
+   },
+   "groups": [
+    [
+     "BID",
+     "HPG",
+     "VCB",
+     "VHM"
+    ],
+    [
+     "FPT"
+    ]
+   ]
+  },
+  {
+   "edge": "FPT-VCB",
+   "d": 1.18,
+   "root_u": "FPT",
+   "root_v": "BID",
+   "action": "Lấy",
+   "parent": {
+    "VCB": "BID",
+    "BID": "BID",
+    "VHM": "BID",
+    "HPG": "BID",
+    "FPT": "BID"
+   },
+   "groups": [
+    [
+     "BID",
+     "FPT",
+     "HPG",
+     "VCB",
+     "VHM"
+    ]
+   ]
+  }
+ ],
+ "prim": [
+  {
+   "event": "Khởi tạo: đẩy các cạnh của BID",
+   "tree": [
+    "BID"
+   ],
+   "heap": [
+    [
+     0.63,
+     "BID",
+     "VCB"
+    ],
+    [
+     1.05,
+     "BID",
+     "VHM"
+    ],
+    [
+     1.14,
+     "BID",
+     "HPG"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ]
+   ]
+  },
+  {
+   "event": "Lấy ra BID-VCB (0.63) → Lấy, thêm VCB; đẩy các cạnh của VCB",
+   "tree": [
+    "BID",
+    "VCB"
+   ],
+   "heap": [
+    [
+     1.0,
+     "VCB",
+     "VHM"
+    ],
+    [
+     1.05,
+     "BID",
+     "VHM"
+    ],
+    [
+     1.14,
+     "BID",
+     "HPG"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ],
+    [
+     1.1,
+     "HPG",
+     "VCB"
+    ],
+    [
+     1.18,
+     "FPT",
+     "VCB"
+    ]
+   ]
+  },
+  {
+   "event": "Lấy ra VCB-VHM (1.0) → Lấy, thêm VHM; đẩy các cạnh của VHM",
+   "tree": [
+    "BID",
+    "VCB",
+    "VHM"
+   ],
+   "heap": [
+    [
+     1.02,
+     "HPG",
+     "VHM"
+    ],
+    [
+     1.1,
+     "HPG",
+     "VCB"
+    ],
+    [
+     1.05,
+     "BID",
+     "VHM"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ],
+    [
+     1.18,
+     "FPT",
+     "VCB"
+    ],
+    [
+     1.14,
+     "BID",
+     "HPG"
+    ],
+    [
+     1.26,
+     "FPT",
+     "VHM"
+    ]
+   ]
+  },
+  {
+   "event": "Lấy ra HPG-VHM (1.02) → Lấy, thêm HPG; đẩy các cạnh của HPG",
+   "tree": [
+    "BID",
+    "HPG",
+    "VCB",
+    "VHM"
+   ],
+   "heap": [
+    [
+     1.05,
+     "BID",
+     "VHM"
+    ],
+    [
+     1.1,
+     "HPG",
+     "VCB"
+    ],
+    [
+     1.14,
+     "BID",
+     "HPG"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ],
+    [
+     1.18,
+     "FPT",
+     "VCB"
+    ],
+    [
+     1.26,
+     "FPT",
+     "VHM"
+    ],
+    [
+     1.2,
+     "FPT",
+     "HPG"
+    ]
+   ]
+  },
+  {
+   "event": "Lấy ra BID-VHM (1.05): cả hai đầu đã trong cây → Bỏ",
+   "tree": [
+    "BID",
+    "HPG",
+    "VCB",
+    "VHM"
+   ],
+   "heap": [
+    [
+     1.1,
+     "HPG",
+     "VCB"
+    ],
+    [
+     1.18,
+     "FPT",
+     "VCB"
+    ],
+    [
+     1.14,
+     "BID",
+     "HPG"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ],
+    [
+     1.2,
+     "FPT",
+     "HPG"
+    ],
+    [
+     1.26,
+     "FPT",
+     "VHM"
+    ]
+   ]
+  },
+  {
+   "event": "Lấy ra HPG-VCB (1.1): cả hai đầu đã trong cây → Bỏ",
+   "tree": [
+    "BID",
+    "HPG",
+    "VCB",
+    "VHM"
+   ],
+   "heap": [
+    [
+     1.14,
+     "BID",
+     "HPG"
+    ],
+    [
+     1.18,
+     "FPT",
+     "VCB"
+    ],
+    [
+     1.26,
+     "FPT",
+     "VHM"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ],
+    [
+     1.2,
+     "FPT",
+     "HPG"
+    ]
+   ]
+  },
+  {
+   "event": "Lấy ra BID-HPG (1.14): cả hai đầu đã trong cây → Bỏ",
+   "tree": [
+    "BID",
+    "HPG",
+    "VCB",
+    "VHM"
+   ],
+   "heap": [
+    [
+     1.18,
+     "FPT",
+     "VCB"
+    ],
+    [
+     1.2,
+     "FPT",
+     "HPG"
+    ],
+    [
+     1.26,
+     "FPT",
+     "VHM"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ]
+   ]
+  },
+  {
+   "event": "Lấy ra FPT-VCB (1.18) → Lấy, thêm FPT; đẩy các cạnh của FPT",
+   "tree": [
+    "BID",
+    "FPT",
+    "HPG",
+    "VCB",
+    "VHM"
+   ],
+   "heap": [
+    [
+     1.2,
+     "FPT",
+     "HPG"
+    ],
+    [
+     1.22,
+     "BID",
+     "FPT"
+    ],
+    [
+     1.26,
+     "FPT",
+     "VHM"
+    ]
+   ]
+  }
+ ]
+}
