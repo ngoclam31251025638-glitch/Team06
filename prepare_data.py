@@ -14,7 +14,7 @@ wide.index.name = "date"
 wide.to_csv("data/prices_vn30.csv")
 print("prices_vn30.csv:", wide.shape, wide.index.min(), "->", wide.index.max())
 
-# Phân ngành do nhóm tự gán (xem báo cáo, mục 3.1) - nên đối chiếu lại với phân ngành ICB
+# Phân ngành theo ICB cấp 1, đối chiếu StockBiz (stockbiz.vn/thi-truong/co-phieu, 16/12/2026), gộp 8 nhóm
 SECTORS = {
     "Ngân hàng": "ACB BID CTG HDB LPB MBB SHB SSB STB TCB VCB VIB VPB",
     "Chứng khoán": "SSI TCX",
