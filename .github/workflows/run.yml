@@ -1,0 +1,20 @@
+name: Chay thu chuong trinh
+on: [push, workflow_dispatch]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy matplotlib networkx scipy
+      - run: python mst_vn30.py
+      - run: python explain_trace.py
+      - run: python run_experiment.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ket-qua
+          path: |
+            results/
+            figures/
