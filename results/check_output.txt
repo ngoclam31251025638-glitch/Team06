@@ -1,0 +1,2 @@
+KruskalMST OK
+PrimMST OK

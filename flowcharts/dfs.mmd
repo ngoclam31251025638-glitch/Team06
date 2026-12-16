@@ -1,0 +1,11 @@
+flowchart TD
+  A([Bắt đầu]) --> B[/"Nhập cây T và đỉnh gốc s"/]
+  B --> C["S = [s]; visited = rỗng<br/>order = []; parent = {s: None}"]
+  C --> D{"S khác rỗng ?"}
+  D -- Có --> E["u = pop(S)"]
+  E --> F{"u đã thăm ?"}
+  F -- Có --> D
+  F -- Không --> G["đánh dấu u; thêm u vào order<br/>push các đỉnh kề u chưa thăm<br/>(tên giảm dần), ghi parent"]
+  G --> D
+  D -- Không --> I[/"Xuất order, parent"/]
+  I --> J([Kết thúc])

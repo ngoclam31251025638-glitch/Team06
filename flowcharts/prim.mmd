@@ -1,0 +1,11 @@
+flowchart TD
+  A([Bắt đầu]) --> B[/"Nhập đồ thị G và đỉnh xuất phát s"/]
+  B --> C["inTree = {s}; T = rỗng<br/>push các cạnh kề s vào heap H"]
+  C --> D{"H khác rỗng<br/>và |T| < n-1 ?"}
+  D -- Có --> E["(d, u, v) = pop(H)"]
+  E --> F{"u và v<br/>đều đã trong inTree ?"}
+  F -- Có --> D
+  F -- Không --> G["x = đỉnh chưa trong cây<br/>thêm x vào inTree; thêm (u, v, d) vào T<br/>push các cạnh kề x tới đỉnh ngoài cây"]
+  G --> D
+  D -- Không --> I[/"Xuất cây T"/]
+  I --> J([Kết thúc])

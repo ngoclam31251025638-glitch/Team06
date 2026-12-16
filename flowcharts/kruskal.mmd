@@ -1,0 +1,12 @@
+flowchart TD
+  A([Bắt đầu]) --> B[/"Nhập đồ thị G: V, E"/]
+  B --> C["T = rỗng; make_set cho mỗi đỉnh<br/>E = sort_edges(E) theo d, u, v"]
+  C --> D{"Còn cạnh trong E<br/>và |T| < n-1 ?"}
+  D -- Có --> E["(u, v, d) = cạnh kế tiếp trong E<br/>ru = find(u); rv = find(v)"]
+  E --> F{"ru khác rv ?"}
+  F -- Có --> G["union(u, v)<br/>thêm (u, v, d) vào T"]
+  F -- Không --> H["Bỏ cạnh (tạo chu trình)"]
+  G --> D
+  H --> D
+  D -- Không --> I[/"Xuất cây T"/]
+  I --> J([Kết thúc])
