@@ -19,6 +19,13 @@ import pandas as pd
 
 Edge = tuple  # (u: str, v: str, d: float)
 
+# Màu cố định theo ngành: mọi hình trong báo cáo dùng chung bảng màu này
+SECTOR_COLORS = {
+    "Ngân hàng": "#257de0", "Bất động sản": "#f47230", "Tiêu dùng - Bán lẻ": "#00b894",
+    "Chứng khoán": "#f2a600", "Dầu khí": "#6a4ce2", "Vật liệu cơ bản": "#666666",
+    "Du lịch - Vận tải": "#ee7fac", "Công nghệ": "#008a17",
+}
+
 
 # ----------------------------------------------------------------------
 # Dữ liệu thị trường
@@ -143,11 +150,13 @@ class UnionFind:
     def __init__(self, items: list):
         self.parent = {x: x for x in items}
         self.rank = {x: 0 for x in items}
+        self.hops = 0                                  # số bước đi lên khi find (để đo)
 
     def find(self, x: str) -> str:
         root = x
         while self.parent[root] != root:
             root = self.parent[root]
+            self.hops += 1
         while self.parent[x] != root:                  # nén đường đi
             self.parent[x], x = root, self.parent[x]
         return root
@@ -170,6 +179,7 @@ class MinHeap:
 
     def __init__(self):
         self._a = []
+        self.compares = 0                              # số phép so sánh (để đo)
 
     def __len__(self):
         return len(self._a)
@@ -180,6 +190,7 @@ class MinHeap:
         i = len(a) - 1
         while i > 0:                                   # sift-up
             p = (i - 1) // 2
+            self.compares += 1
             if a[i] < a[p]:
                 a[i], a[p] = a[p], a[i]
                 i = p
@@ -197,10 +208,14 @@ class MinHeap:
             i, n = 0, len(a)
             while True:                                # sift-down
                 l, r, m = 2 * i + 1, 2 * i + 2, i
-                if l < n and a[l] < a[m]:
-                    m = l
-                if r < n and a[r] < a[m]:
-                    m = r
+                if l < n:
+                    self.compares += 1
+                    if a[l] < a[m]:
+                        m = l
+                if r < n:
+                    self.compares += 1
+                    if a[r] < a[m]:
+                        m = r
                 if m == i:
                     break
                 a[i], a[m] = a[m], a[i]
@@ -214,6 +229,7 @@ class MinHeap:
 class MSTSolver(ABC):
     def __init__(self):
         self.trace = []  # ghi từng bước: (cạnh, "Lấy" | "Bỏ") để làm bảng Kruskal
+        self.stats = {}  # số thao tác đếm được sau mỗi lần solve (để so sánh công bằng)
 
     @abstractmethod
     def solve(self, g: Graph) -> "Tree":
@@ -225,8 +241,10 @@ class KruskalMST(MSTSolver):
         self.trace = []
         uf = UnionFind(g.vertices)
         chosen = []
+        examined = 0
         for e in sorted(g.edges, key=lambda e: (e[2], e[0], e[1])):  # (d, u, v)
             u, v, _ = e
+            examined += 1
             if uf.union(u, v):
                 chosen.append(e)
                 self.trace.append((e, "Lấy"))
@@ -236,6 +254,7 @@ class KruskalMST(MSTSolver):
                 self.trace.append((e, "Bỏ"))
         if len(chosen) != len(g.vertices) - 1:
             raise ValueError("Đồ thị không liên thông")
+        self.stats = {"edges_examined": examined, "uf_hops": uf.hops}
         return Tree(g.vertices, chosen)
 
 
@@ -250,8 +269,10 @@ class PrimMST(MSTSolver):
             u1, v1 = sorted((start, v))
             heap.push((d, u1, v1))
         chosen = []
+        pushes, pops = len(heap), 0
         while heap and len(chosen) < len(g.vertices) - 1:
             d, u, v = heap.pop()
+            pops += 1
             if u in in_tree and v in in_tree:
                 self.trace.append(((u, v, d), "Bỏ"))
                 continue
@@ -263,8 +284,44 @@ class PrimMST(MSTSolver):
                 if w not in in_tree:
                     a, b = sorted((new, w))
                     heap.push((dw, a, b))
+                    pushes += 1
         if len(chosen) != len(g.vertices) - 1:
             raise ValueError("Đồ thị không liên thông")
+        self.stats = {"push": pushes, "pop": pops, "heap_compares": heap.compares}
+        return Tree(g.vertices, chosen)
+
+
+class PrimDenseMST(MSTSolver):
+    """Prim dạng mảng, O(V^2), không dùng heap. Hợp với đồ thị đầy đủ (E ≈ V^2 / 2):
+    mỗi vòng quét mảng key một lần để tìm cạnh ngắn nhất nối cây với đỉnh ngoài cây."""
+
+    def solve(self, g: Graph, start: str = None) -> "Tree":
+        self.trace = []
+        start = g.vertices[0] if start is None else start
+        in_tree = {start}
+        key = {v: None for v in g.vertices}            # key[v] = cạnh (d, u, v) tốt nhất nối v với cây
+        for w, d in g.adj[start]:
+            a, b = sorted((start, w))
+            key[w] = (d, a, b)
+        chosen, scans = [], 0
+        while len(chosen) < len(g.vertices) - 1:
+            best = None
+            for v in g.vertices:                       # quét mảng: O(V)
+                scans += 1
+                if v not in in_tree and key[v] is not None and (best is None or key[v] < key[best]):
+                    best = v
+            if best is None:
+                raise ValueError("Đồ thị không liên thông")
+            d, a, b = key[best]
+            chosen.append((a, b, d))
+            self.trace.append(((a, b, d), "Lấy"))
+            in_tree.add(best)
+            for w, dw in g.adj[best]:                  # cập nhật key của các đỉnh còn lại
+                if w not in in_tree:
+                    a2, b2 = sorted((best, w))
+                    if key[w] is None or (dw, a2, b2) < key[w]:
+                        key[w] = (dw, a2, b2)
+        self.stats = {"array_scans": scans}
         return Tree(g.vertices, chosen)
 
 
@@ -298,7 +355,10 @@ class Tree:
         return sorted(self.vertices, key=lambda v: (-deg[v], v))[:k]
 
     def dfs(self, start: str) -> tuple:
-        """-> (thứ_tự_thăm: list[str], cha: dict[str, str | None]). Cài đặt bằng ngăn xếp."""
+        """-> (thứ_tự_thăm: list[str], cha: dict[str, str | None]). Cài đặt bằng ngăn xếp.
+        LƯU Ý: parent[v] = u được ghi ngay khi đẩy v vào ngăn xếp. Điều này chỉ đúng vì
+        đầu vào là CÂY (mỗi đỉnh chỉ có một đường tới gốc). Trên đồ thị có chu trình,
+        cha của v phải được ghi khi v được thăm thật sự."""
         order, parent = [], {start: None}
         stack = [start]
         visited = set()
@@ -340,8 +400,6 @@ class Tree:
         import matplotlib.pyplot as plt
         import networkx as nx
 
-        palette = ["#257de0", "#f47230", "#00b894", "#f2a600",
-                   "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
         G = nx.Graph()
         G.add_nodes_from(self.vertices)
         for u, v, d in self.edges:
@@ -351,10 +409,10 @@ class Tree:
         names = sorted(set(sectors.values())) if sectors else []
         if sectors:
             order = sorted(names, key=lambda s: (-sum(1 for t in self.vertices if sectors.get(t) == s), s))
-            col_of = {s: palette[i % len(palette)] for i, s in enumerate(order)}
+            col_of = {s: SECTOR_COLORS.get(s, "#9c9c9c") for s in order}   # màu CỐ ĐỊNH theo ngành (mọi hình dùng chung)
             colors = [col_of[sectors[v]] for v in self.vertices]
         else:
-            colors = [palette[0]] * len(self.vertices)
+            colors = ["#257de0"] * len(self.vertices)
         fig, ax = plt.subplots(figsize=(11, 8), dpi=200)
         nx.draw_networkx_edges(G, pos, ax=ax, edge_color="#9c9c9c", width=1.4)
         nx.draw_networkx_nodes(G, pos, ax=ax, node_color=colors,
@@ -440,3 +498,4 @@ def check_solver(solver: MSTSolver) -> None:
 if __name__ == "__main__":
     check_solver(KruskalMST())
     check_solver(PrimMST())
+    check_solver(PrimDenseMST())

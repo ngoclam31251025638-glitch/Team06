@@ -1,0 +1,73 @@
+classDiagram
+  direction TB
+  class MarketData {
+    +prices: DataFrame
+    +sectors: dict
+    +load(path)
+    +load_sectors(path)
+    +clean(method) list
+    +outliers(threshold) list
+    +split(ratio) tuple
+    +log_returns(start,end) DataFrame
+    +correlation(start,end) DataFrame
+    +distance_matrix(start,end) DataFrame
+  }
+  class Graph {
+    +vertices: list
+    +edges: list
+    +adj: dict
+    +add_edge(u,v,d)
+    +from_distance(D) Graph
+  }
+  class MSTSolver {
+    <<abstract>>
+    +trace: list
+    +stats: dict
+    +solve(g) Tree
+  }
+  class KruskalMST {
+    +solve(g) Tree
+  }
+  class PrimMST {
+    +solve(g,start) Tree
+  }
+  class PrimDenseMST {
+    +solve(g,start) Tree
+  }
+  class UnionFind {
+    +parent: dict
+    +rank: dict
+    +find(x)
+    +union(a,b) bool
+  }
+  class MinHeap {
+    +push(item)
+    +pop()
+  }
+  class Tree {
+    +vertices: list
+    +edges: list
+    +adj: dict
+    +total_weight() float
+    +degree() dict
+    +leaves() list
+    +hubs(k) list
+    +dfs(start) tuple
+    +clusters(k) list
+    +draw(sectors)
+  }
+  class PortfolioSelector {
+    +leaf_portfolio(tree,n) list
+    +hub_portfolio(tree,n) list
+    +avg_correlation(tickers,corr) float
+    +volatility(tickers,returns) float
+  }
+  MarketData ..> Graph : tạo đồ thị
+  MSTSolver ..> Graph : đọc
+  MSTSolver ..> Tree : trả về
+  MSTSolver <|-- KruskalMST
+  MSTSolver <|-- PrimMST
+  MSTSolver <|-- PrimDenseMST
+  KruskalMST --> UnionFind : dùng
+  PrimMST --> MinHeap : dùng
+  PortfolioSelector ..> Tree : phân tích

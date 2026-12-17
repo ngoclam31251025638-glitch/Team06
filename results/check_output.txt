@@ -1,2 +1,3 @@
 KruskalMST OK
 PrimMST OK
+PrimDenseMST OK
